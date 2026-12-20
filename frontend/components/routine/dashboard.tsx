@@ -14,7 +14,7 @@ import { toISODate } from '@/lib/format'
 import type { HabitInput } from '@/lib/types'
 
 export function Dashboard() {
-  const { habits, sleepLogs, source, saveHabit, saveSleepLog } = useRoutineData()
+  const { habits, sleepLogs, error, isLoading, refresh, saveHabit, saveSleepLog } = useRoutineData()
   const today = toISODate(new Date())
   const dates = Array.from(new Set([...habits, ...sleepLogs].map((r) => r.date).concat(today)))
     .filter((d) => d <= today)
@@ -23,12 +23,14 @@ export function Dashboard() {
   const [selectedDate, setSelectedDate] = useState(today)
   const [modal, setModal] = useState<'habits' | 'sleep' | null>(null)
   const [quickPending, setQuickPending] = useState(false)
+  const [quickError, setQuickError] = useState('')
 
   const habit = habits.find((h) => h.date === selectedDate)
   const sleep = sleepLogs.find((s) => s.date === selectedDate)
 
   async function quickAdd(field: 'water_ml' | 'caffeine_mg', amount: number) {
     setQuickPending(true)
+    setQuickError('')
     const base: HabitInput = habit
       ? {
           date: habit.date,
@@ -48,9 +50,16 @@ export function Dashboard() {
             : 0,
           screen_time_min: null,
         }
-    await saveHabit({ ...base, [field]: base[field] + amount })
-    setQuickPending(false)
+    try {
+      await saveHabit({ ...base, [field]: base[field] + amount })
+    } catch (error) {
+      setQuickError(error instanceof Error ? error.message : 'Could not save this entry.')
+    } finally {
+      setQuickPending(false)
+    }
   }
+
+  const connectionStatus = isLoading ? 'loading' : error ? 'error' : 'connected'
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
@@ -60,8 +69,31 @@ export function Dashboard() {
         onSelectDate={setSelectedDate}
         onLogHabits={() => setModal('habits')}
         onLogSleep={() => setModal('sleep')}
-        source={source}
+        connectionStatus={connectionStatus}
       />
+
+      {error && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-caffeine/40 bg-caffeine/10 px-4 py-3 text-sm"
+          role="alert"
+        >
+          <span>
+            Could not load your entries from the API. Check your connection and try again.
+          </span>
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="font-medium underline underline-offset-2"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {quickError && (
+        <p className="rounded-xl border border-caffeine/40 bg-caffeine/10 px-4 py-3 text-sm" role="alert">
+          {quickError}
+        </p>
+      )}
 
       <KpiCards habit={habit} sleep={sleep} />
 

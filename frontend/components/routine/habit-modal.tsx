@@ -16,6 +16,10 @@ type Errors = Partial<Record<keyof HabitInput, string>>
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Could not save habits. Please try again.'
+}
+
 function parseHabit(form: FormData): { input?: HabitInput; errors: Errors } {
   const errors: Errors = {}
   const date = String(form.get('date') ?? '')
@@ -48,6 +52,7 @@ function parseHabit(form: FormData): { input?: HabitInput; errors: Errors } {
 export function HabitModal({ open, onClose, date, existing, onSave }: HabitModalProps) {
   const [errors, setErrors] = useState<Errors>({})
   const [pending, setPending] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -55,13 +60,20 @@ export function HabitModal({ open, onClose, date, existing, onSave }: HabitModal
     setErrors(errors)
     if (!input) return
     setPending(true)
-    await onSave(input)
-    setPending(false)
-    onClose()
+    setSaveError('')
+    try {
+      await onSave(input)
+      onClose()
+    } catch (error) {
+      setSaveError(getErrorMessage(error))
+    } finally {
+      setPending(false)
+    }
   }
 
   function close() {
     setErrors({})
+    setSaveError('')
     onClose()
   }
 
@@ -73,6 +85,11 @@ export function HabitModal({ open, onClose, date, existing, onSave }: HabitModal
       description="Saved to the habitss table. Existing entries for the same date are replaced."
     >
       <form key={`${date}-${existing?.id ?? 'new'}`} onSubmit={handleSubmit} noValidate className="grid grid-cols-2 gap-4">
+        {saveError && (
+          <p className="col-span-2 text-sm text-destructive" role="alert">
+            {saveError}
+          </p>
+        )}
         <Field
           label="Date"
           name="date"

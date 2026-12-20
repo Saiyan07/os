@@ -170,7 +170,9 @@ export function HistoryTable({ habits, sleepLogs }: { habits: Habit[]; sleepLogs
             {rows.length === 0 && (
               <tr>
                 <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
-                  No entries match “{query}”.
+                  {query
+                    ? `No entries match “${query}”.`
+                    : 'No entries yet. Log habits or sleep to start your history.'}
                 </td>
               </tr>
             )}

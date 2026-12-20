@@ -3,7 +3,6 @@
 import { Activity, ChevronLeft, ChevronRight, Moon, Plus, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { formatLongDate } from '@/lib/format'
-import type { DataSource } from '@/lib/types'
 
 type HeaderProps = {
   dates: string[]
@@ -11,7 +10,7 @@ type HeaderProps = {
   onSelectDate: (date: string) => void
   onLogHabits: () => void
   onLogSleep: () => void
-  source: DataSource
+  connectionStatus: 'loading' | 'connected' | 'error'
 }
 
 export function Header({
@@ -20,7 +19,7 @@ export function Header({
   onSelectDate,
   onLogHabits,
   onLogSleep,
-  source,
+  connectionStatus,
 }: HeaderProps) {
   const { resolvedTheme, setTheme } = useTheme()
   const index = dates.indexOf(selectedDate)
@@ -37,10 +36,20 @@ export function Header({
           <h1 className="text-xl font-semibold tracking-tight">RoutineOS</h1>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span
-              className={`size-1.5 rounded-full ${source === 'api' ? 'bg-steps' : 'bg-caffeine'}`}
+              className={`size-1.5 rounded-full ${
+                connectionStatus === 'connected'
+                  ? 'bg-steps'
+                  : connectionStatus === 'error'
+                    ? 'bg-caffeine'
+                    : 'bg-muted-foreground'
+              }`}
               aria-hidden="true"
             />
-            {source === 'api' ? 'Connected to local API' : 'Offline · showing sample data'}
+            {connectionStatus === 'connected'
+              ? 'Connected to API'
+              : connectionStatus === 'error'
+                ? 'API connection failed'
+                : 'Connecting to API…'}
           </p>
         </div>
       </div>

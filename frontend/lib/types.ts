@@ -22,10 +22,6 @@ export type SleepLog = {
 export type HabitInput = Omit<Habit, 'id'>
 export type SleepLogInput = Omit<SleepLog, 'id'>
 
-export type DataSource = 'api' | 'mock'
-
-export type Fetched<T> = { data: T; source: DataSource }
-
 export const GOALS = {
   steps: 10000,
   water_ml: 2500,

@@ -17,6 +17,10 @@ type Errors = Partial<Record<keyof SleepLogInput, string>>
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Could not save sleep. Please try again.'
+}
+
 function parseSleep(form: FormData): { input?: SleepLogInput; errors: Errors } {
   const errors: Errors = {}
   const date = String(form.get('date') ?? '')
@@ -55,6 +59,7 @@ function parseSleep(form: FormData): { input?: SleepLogInput; errors: Errors } {
 export function SleepModal({ open, onClose, date, existing, onSave }: SleepModalProps) {
   const [errors, setErrors] = useState<Errors>({})
   const [pending, setPending] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -62,13 +67,20 @@ export function SleepModal({ open, onClose, date, existing, onSave }: SleepModal
     setErrors(errors)
     if (!input) return
     setPending(true)
-    await onSave(input)
-    setPending(false)
-    onClose()
+    setSaveError('')
+    try {
+      await onSave(input)
+      onClose()
+    } catch (error) {
+      setSaveError(getErrorMessage(error))
+    } finally {
+      setPending(false)
+    }
   }
 
   function close() {
     setErrors({})
+    setSaveError('')
     onClose()
   }
 
@@ -80,6 +92,11 @@ export function SleepModal({ open, onClose, date, existing, onSave }: SleepModal
       description="Saved to the sleep_logs table, keyed to the morning you woke up."
     >
       <form key={`${date}-${existing?.id ?? 'new'}`} onSubmit={handleSubmit} noValidate className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {saveError && (
+          <p className="col-span-2 text-sm text-destructive sm:col-span-3" role="alert">
+            {saveError}
+          </p>
+        )}
         <Field
           label="Date"
           name="date"
