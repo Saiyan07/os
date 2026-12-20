@@ -1,0 +1,1074 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R] /Count 8 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3679 >>
+stream
+BT
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 750.0 Td (RoutineOS Extension Manual) Tj
+-54 -22.0 Td
+0.08 0.24 0.40 rg
+/F2 24 Tf
+54 725.0 Td (How to add features, understand the architecture, and) Tj
+-54 -30.0 Td
+0.08 0.24 0.40 rg
+/F2 24 Tf
+54 695.0 Td (operate them safely) Tj
+-54 -30.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 662.0 Td (Version 1.0 | Prepared for the RoutineOS FastAPI project) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 647.0 Td (This guide uses ?extension? to mean a new application feature or module added to RoutineOS.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 634.0 Td (It covers the actual project structure in app/, not a VS Code marketplace extension.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 619.0 Td (What you will learn) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 599.0 Td (? How a request travels through FastAPI, validation, database code, and a response.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 584.0 Td (? How to add a new resource without breaking existing habits, sleep, or analytics endpoints.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 569.0 Td (? How to design the database change, router, schemas, tests, and documentation as one feature.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 554.0 Td (? How to run, inspect, test, and troubleshoot the extended API.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 539.0 Td (The safe extension rule) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 519.0 Td (Treat every feature as a vertical slice: schema + database + router/service + tests +) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 506.0 Td (documentation. Do not add only an endpoint. A feature is complete when it can be created,) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 493.0 Td (read, updated, deleted or queried as intended, is validated at the boundary, and has) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 480.0 Td (automated coverage.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 465.0 Td (1. Understand the system) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 440.0 Td (Current architecture) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 420.0 Td (app/main.py                 Application creation and router registration) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 410.0 Td (app/database.py             SQLite connection and startup initialization) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 400.0 Td (app/schemas.py              Pydantic request and response models) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 390.0 Td (app/routers/habits.py       /habits CRUD endpoints) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 380.0 Td (app/routers/sleep.py        /sleep CRUD endpoints) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 370.0 Td (app/routers/analytics.py    /analytics/correlations endpoint) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 360.0 Td (app/services/analytics.py   Correlation calculation service) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 350.0 Td (tests/test_api.py           API integration tests) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 340.0 Td (README.md                   Setup, API, and operating notes) Tj
+-54 -10.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 328.0 Td (Request flow) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 308.0 Td (  1. A client sends JSON to an HTTP endpoint.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 293.0 Td (  2. FastAPI selects the router registered in app/main.py.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 278.0 Td (  3. Pydantic validates the request against a model in app/schemas.py.) Tj
+-54 -13.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 1) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 3274 >>
+stream
+BT
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 750.0 Td (  4. The router opens SQLite through app/database.py and executes parameterized SQL.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 735.0 Td (  5. The router maps the database row to a response model.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 720.0 Td (  6. FastAPI serializes the response and returns an HTTP status code.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 705.0 Td (Important project conventions) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 685.0 Td (? Routes use APIRouter with a prefix and tags.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 670.0 Td (? SQLite rows use sqlite3.Row and are converted with a small _row_to_response helper.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 655.0 Td (? Dates and times are validated by Pydantic and stored as ISO text.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 640.0 Td (? SQL values use ? parameters. Never concatenate user input into SQL values.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 625.0 Td (? Database initialization runs during the FastAPI lifespan.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 610.0 Td (? ROUTINEOS_DATABASE can point tests or a local run at a separate database file.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 595.0 Td (2. Plan an extension) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 570.0 Td (Before editing code) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 550.0 Td (  1. Define the user-facing capability in one sentence.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 535.0 Td (  2. Choose the resource name, URL prefix, fields, required values, and uniqueness rules.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 520.0 Td (  3. Decide whether the feature is CRUD, a read-only report, or a calculation service.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 505.0 Td (  4. Identify existing data it will reuse. Prefer a service for reusable calculations.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 490.0 Td (  5. Write success cases and failure cases before implementation.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 475.0 Td (Example plan: mood records) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 455.0 Td (Resource: mood) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 445.0 Td (Table: mood_logs) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 435.0 Td (Unique key: one record per date) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 425.0 Td (Fields: date, mood \(1-5\), note \(optional\)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 415.0 Td (Routes: POST/GET /moods, GET/PATCH/DELETE /moods/{id}) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 405.0 Td (Validation: mood must be between 1 and 5) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 395.0 Td (Conflict: duplicate date returns 409) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 385.0 Td (Missing id: returns 404) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 373.0 Td (This plan is deliberately small. Build one complete resource first. A small vertical slice) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 360.0 Td (is easier to test and safer to review than a large partial feature.) Tj
+-54 -13.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 2) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 3160 >>
+stream
+BT
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 750.0 Td (Choose the right layer) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 730.0 Td (? schemas.py: input constraints and response shape.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 715.0 Td (? database.py: tables, columns, indexes, and compatibility migration logic.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 700.0 Td (? routers/: HTTP behavior, status codes, SQL calls, and error translation.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 685.0 Td (? services/: calculations or business rules shared by multiple routes.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 670.0 Td (? tests/: externally observable API behavior.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 655.0 Td (? main.py: one router registration line for a new route group.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 640.0 Td (3. Add the database safely) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 615.0 Td (Create or migrate, never silently replace) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 595.0 Td (Add CREATE TABLE IF NOT EXISTS logic inside initialize_database\(\). For an existing table,) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 582.0 Td (inspect PRAGMA table_info\(...\) and add only a missing column. Do not drop or rewrite user) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 569.0 Td (data.) Tj
+-54 -13.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 554.0 Td (connection.execute\() Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 544.0 Td (    """) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 534.0 Td (    CREATE TABLE IF NOT EXISTS mood_logs \() Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 524.0 Td (        id INTEGER PRIMARY KEY AUTOINCREMENT,) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 514.0 Td (        date TEXT NOT NULL UNIQUE,) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 504.0 Td (        mood INTEGER NOT NULL CHECK \(mood BETWEEN 1 AND 5\),) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 494.0 Td (        note TEXT) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 484.0 Td (    \)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 474.0 Td (    """) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 464.0 Td (\)) Tj
+-54 -10.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 452.0 Td (Database checklist) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 432.0 Td (? Use a primary key for stable URLs.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 417.0 Td (? Use NOT NULL for required values.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 402.0 Td (? Use CHECK constraints for numeric ranges and non-negative values.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 387.0 Td (? Use UNIQUE when the product rule requires one record per date.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 372.0 Td (? Keep the existing habitss table name for compatibility.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 357.0 Td (? Use a transaction context \(with get_connection\(\)\) so successful writes commit and failures) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 344.0 Td (? roll back.) Tj
+-54 -13.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 3) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 2824 >>
+stream
+BT
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 750.0 Td (? Back up routineos.db before changing a production or important local database.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 735.0 Td (Migration operation) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 715.0 Td (Copy-Item .\\routineos.db .\\routineos.db.backup) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 705.0 Td ($env:ROUTINEOS_DATABASE = ".\\routineos-dev.db") Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 695.0 Td (python -c "from app.database import initialize_database; initialize_database\(\);) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 685.0 Td (print\('database ready'\)") Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 673.0 Td (If a migration cannot be made backward-compatible, stop and design an explicit migration) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 660.0 Td (procedure. Do not hide an incompatible change in application startup.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 645.0 Td (4. Add schemas, router, and registration) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 620.0 Td (Define Pydantic models) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 600.0 Td (from datetime import date) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 590.0 Td (from pydantic import BaseModel, Field) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 580.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 570.0 Td (class MoodCreate\(BaseModel\):) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 560.0 Td (    date: date) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 550.0 Td (    mood: int = Field\(ge=1, le=5\)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 540.0 Td (    note: str | None = None) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 530.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 520.0 Td (class MoodUpdate\(BaseModel\):) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 510.0 Td (    date: date | None = None) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 500.0 Td (    mood: int | None = Field\(default=None, ge=1, le=5\)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 490.0 Td (    note: str | None = None) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 480.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 470.0 Td (class MoodResponse\(MoodCreate\):) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 460.0 Td (    id: int) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 448.0 Td (Match the update model to PATCH semantics: fields are optional so the client can send only) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 435.0 Td (what changes. Keep response models explicit so the API contract is visible in Swagger.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 420.0 Td (Create a router) Tj
+-54 -17.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 4) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 3635 >>
+stream
+BT
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 750.0 Td (from fastapi import APIRouter) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 740.0 Td (from app.database import get_connection) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 730.0 Td (from app.schemas import MoodCreate, MoodResponse) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 720.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 710.0 Td (router = APIRouter\(prefix="/moods", tags=["moods"]\)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 700.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 690.0 Td (@router.get\("", response_model=list[MoodResponse]\)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 680.0 Td (def list_moods\(\) -> list[MoodResponse]:) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 670.0 Td (    with get_connection\(\) as connection:) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 660.0 Td (        rows = connection.execute\() Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 650.0 Td (            "SELECT * FROM mood_logs ORDER BY date") Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 640.0 Td (        \).fetchall\(\)) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 630.0 Td (    return [MoodResponse\(**dict\(row\)\) for row in rows]) Tj
+-54 -10.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 618.0 Td (Register the router) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 598.0 Td (from app.routers import analytics, habits, moods, sleep) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 588.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 578.0 Td (app.include_router\(moods.router\)) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 566.0 Td (Without registration, the module may import successfully but its endpoints will not exist.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 553.0 Td (Confirm registration through /docs and an HTTP test.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 538.0 Td (5. Complete CRUD behavior) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 513.0 Td (Expected endpoint contract) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 493.0 Td (POST   /moods          201 created record; 409 for duplicate date) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 483.0 Td (GET    /moods          200 list ordered by date) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 473.0 Td (GET    /moods/{id}     200 record; 404 when absent) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 463.0 Td (PATCH  /moods/{id}     200 updated record; 400 for empty patch; 404 when absent) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 453.0 Td (DELETE /moods/{id}     204; 404 when absent) Tj
+-54 -10.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 441.0 Td (Error behavior is part of the feature) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 421.0 Td (? Let Pydantic return 422 for malformed JSON or invalid field ranges.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 406.0 Td (? Translate expected SQLite uniqueness failures to a clear 409 response.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 391.0 Td (? Return 404 when an id does not exist; do not return an empty success object.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 376.0 Td (? Reject an empty PATCH with 400, as existing resources do.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 361.0 Td (? Do not catch broad exceptions and return a success-shaped response.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 346.0 Td (Security and reliability) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 326.0 Td (? Keep SQL values parameterized with ? placeholders.) Tj
+-54 -13.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 5) Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 2779 >>
+stream
+BT
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 750.0 Td (? Whitelist update fields using the Pydantic model; never accept arbitrary column names.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 735.0 Td (? Avoid logging notes or other user data unnecessarily.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 720.0 Td (? Keep response types and status codes stable once clients depend on them.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 705.0 Td (6. Test before operating) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 680.0 Td (Run the existing suite) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 660.0 Td (pytest) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 648.0 Td (The tests use a separate database path so test records do not pollute routineos.db. Preserve) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 635.0 Td (that isolation when adding tests.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 620.0 Td (Test the complete extension) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 600.0 Td (  1. Create a valid record and assert status 201 and returned id.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 585.0 Td (  2. List records and assert ordering and field values.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 570.0 Td (  3. Fetch an existing record and a missing id.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 555.0 Td (  4. Update one field and verify unchanged fields remain unchanged.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 540.0 Td (  5. Delete an existing record and verify a second delete returns 404.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 525.0 Td (  6. Send invalid values and assert 422.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 510.0 Td (  7. Send a duplicate date and assert 409.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 495.0 Td (Useful manual smoke test) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 475.0 Td (fastapi dev app/main.py) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 465.0 Td (# Open in a browser:) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 455.0 Td (http://127.0.0.1:8000/docs) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 445.0 Td (# Or inspect the root endpoint:) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 435.0 Td (Invoke-RestMethod http://127.0.0.1:8000/) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 423.0 Td (Swagger UI is the fastest way to inspect the generated contract, send a request, and see the) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 410.0 Td (exact response or validation error.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 395.0 Td (7. Operate and troubleshoot) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 370.0 Td (Normal operation) Tj
+-54 -17.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 6) Tj
+ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 3441 >>
+stream
+BT
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 750.0 Td (python -m venv .venv) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 740.0 Td (.\\.venv\\Scripts\\Activate.ps1) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 730.0 Td (pip install -r requirements.txt) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 720.0 Td (fastapi dev app/main.py) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 708.0 Td (? Development server: use fastapi dev app/main.py.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 693.0 Td (? API documentation: http://127.0.0.1:8000/docs.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 678.0 Td (? OpenAPI JSON: http://127.0.0.1:8000/openapi.json.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 663.0 Td (? Default database: routineos.db in the working directory.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 648.0 Td (? Alternative database: set ROUTINEOS_DATABASE before starting the process.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 633.0 Td (Troubleshooting table) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 613.0 Td (Symptom: 404 for every new route) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 603.0 Td (Check: router import and app.include_router\(...\) in app/main.py.) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 593.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 583.0 Td (Symptom: 422 on valid-looking JSON) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 573.0 Td (Check: field names, ISO dates, numeric ranges, and the schema type.) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 563.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 553.0 Td (Symptom: 409 on create) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 543.0 Td (Check: whether the date already exists; inspect the UNIQUE rule.) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 533.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 523.0 Td (Symptom: no new table) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 513.0 Td (Check: startup lifespan ran and initialize_database\(\) contains the table.) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 503.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 493.0 Td (Symptom: tests modify real data) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 483.0 Td (Check: ROUTINEOS_DATABASE is set to a temporary test path.) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 473.0 Td () Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 463.0 Td (Symptom: database locked) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 453.0 Td (Check: connections are inside with blocks and are not held open.) Tj
+-54 -10.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 441.0 Td (Release checklist) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 421.0 Td (? Run pytest from a clean environment.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 406.0 Td (? Review database backup and migration behavior.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 391.0 Td (? Open /docs and verify the new tag, schemas, and status codes.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 376.0 Td (? Exercise valid, invalid, duplicate, missing, update, and delete cases.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 361.0 Td (? Update README.md with the endpoint and any environment setting.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 346.0 Td (? Review the diff for unrelated edits and secrets.) Tj
+-54 -13.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 7) Tj
+ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R >>
+endobj
+19 0 obj
+<< /Length 2953 >>
+stream
+BT
+0.12 0.29 0.45 rg
+/F2 16 Tf
+54 750.0 Td (8. Learn more) Tj
+-54 -22.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 725.0 Td (Recommended learning path) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 705.0 Td (  1. Learn Python functions, typing, exceptions, and context managers.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 690.0 Td (  2. Learn FastAPI path operations, dependency injection, response models, and OpenAPI.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 675.0 Td (  3. Learn Pydantic validation and serialization.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 660.0 Td (  4. Learn SQLite constraints, transactions, indexes, and migrations.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 645.0 Td (  5. Learn pytest fixtures, parametrization, and integration testing.) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 630.0 Td (  6. Learn HTTP status codes and REST resource design.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 615.0 Td (Official references) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 595.0 Td (? FastAPI: https://fastapi.tiangolo.com/) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 580.0 Td (? Pydantic: https://docs.pydantic.dev/) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 565.0 Td (? Python sqlite3: https://docs.python.org/3/library/sqlite3.html) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 550.0 Td (? SQLite constraints: https://www.sqlite.org/lang_createtable.html) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 535.0 Td (? Pytest: https://docs.pytest.org/) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 520.0 Td (? HTTP semantics: https://developer.mozilla.org/en-US/docs/Web/HTTP) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 505.0 Td (A repeatable extension recipe) Tj
+-54 -17.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 485.0 Td (Plan -> schema -> database -> router/service -> register -> tests) Tj
+-54 -10.0 Td
+0.12 0.12 0.12 rg
+/F1 8.3 Tf
+54 475.0 Td (      -> README -> migrate safely -> run pytest -> inspect /docs -> operate) Tj
+-54 -10.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 463.0 Td (When in doubt, copy the smallest existing pattern that matches the feature: habits and sleep) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 450.0 Td (demonstrate CRUD resources; analytics demonstrates a read-only calculation backed by a) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 437.0 Td (service.) Tj
+-54 -13.0 Td
+0.12 0.29 0.45 rg
+/F2 13 Tf
+54 422.0 Td (Final principle) Tj
+-54 -17.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 402.0 Td (A good extension feels native to the project. It follows existing names, validation,) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 389.0 Td (database handling, error responses, tests, and documentation. Make the smallest complete) Tj
+-54 -13.0 Td
+0.16 0.16 0.16 rg
+/F1 9.5 Tf
+54 376.0 Td (change, verify it from the API boundary, and preserve existing data.) Tj
+-54 -13.0 Td
+/F1 8 Tf 0.45 0.45 0.45 rg 54 28 Td (RoutineOS Extension Manual  |  Page 8) Tj
+ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 19 0 R >>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000169 00000 n 
+0000000239 00000 n 
+0000000314 00000 n 
+0000004045 00000 n 
+0000004181 00000 n 
+0000007507 00000 n 
+0000007643 00000 n 
+0000010855 00000 n 
+0000010992 00000 n 
+0000013869 00000 n 
+0000014007 00000 n 
+0000017695 00000 n 
+0000017833 00000 n 
+0000020665 00000 n 
+0000020803 00000 n 
+0000024297 00000 n 
+0000024435 00000 n 
+0000027441 00000 n 
+trailer
+<< /Size 21 /Root 1 0 R >>
+startxref
+27579
+%%EOF
