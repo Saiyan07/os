@@ -4,8 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.routers import auth as auth_router
 from app.database import initialize_database
 from app.routers import analytics, habits, sleep
+from app.security import get_auth_secret
 
 allowed_origins = [
     origin.strip().rstrip("/")
@@ -19,6 +21,7 @@ allowed_origins = [
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    get_auth_secret()
     initialize_database()
     yield
 
@@ -30,6 +33,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(auth_router.router)
 app.include_router(habits.router)
 app.include_router(sleep.router)
 app.include_router(analytics.router)

@@ -10,11 +10,11 @@ function upsertByDate<T extends { date: string }>(rows: T[], row: T): T[] {
   return next.sort((a, b) => a.date.localeCompare(b.date))
 }
 
-export function useRoutineData() {
-  const habits = useSWR<Habit[]>('/habits', fetchHabits, {
+export function useRoutineData(userId: number) {
+  const habits = useSWR<Habit[]>(['/habits', userId], () => fetchHabits(), {
     revalidateOnFocus: false,
   })
-  const sleep = useSWR<SleepLog[]>('/sleep', fetchSleepLogs, {
+  const sleep = useSWR<SleepLog[]>(['/sleep', userId], () => fetchSleepLogs(), {
     revalidateOnFocus: false,
   })
 

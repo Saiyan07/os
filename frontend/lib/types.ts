@@ -22,6 +22,17 @@ export type SleepLog = {
 export type HabitInput = Omit<Habit, 'id'>
 export type SleepLogInput = Omit<SleepLog, 'id'>
 
+export type Account = {
+  id: number
+  email: string
+}
+
+export type AuthSession = {
+  access_token: string
+  token_type: 'bearer'
+  user: Account
+}
+
 export const GOALS = {
   steps: 10000,
   water_ml: 2500,

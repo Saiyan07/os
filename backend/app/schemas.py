@@ -3,13 +3,29 @@ from datetime import datetime
 from datetime import time as Time
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 NonNegativeInt = Annotated[int, Field(ge=0)]
 NonNegativeFloat = Annotated[float, Field(ge=0)]
 SleepHours = Annotated[float, Field(gt=0, le=24, allow_inf_nan=False)]
 SleepQuality = Annotated[int, Field(ge=1, le=10, strict=True)]
+
+
+class AccountCredentials(BaseModel):
+    email: EmailStr
+    password: Annotated[str, Field(min_length=8, max_length=128)]
+
+
+class UserResponse(BaseModel):
+    id: int
+    email: EmailStr
+
+
+class AuthTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
 
 
 class HabitCreate(BaseModel):

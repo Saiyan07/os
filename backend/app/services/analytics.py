@@ -20,9 +20,15 @@ def _correlation(
     return CorrelationResult(correlation=float(value), observations=observations)
 
 
-def calculate_correlations(connection: sqlite3.Connection) -> CorrelationsResponse:
-    habits_cursor = connection.execute("SELECT * FROM habitss")
-    sleeps_cursor = connection.execute("SELECT * FROM sleep_logs")
+def calculate_correlations(
+    connection: sqlite3.Connection, user_id: int
+) -> CorrelationsResponse:
+    habits_cursor = connection.execute(
+        "SELECT * FROM habitss WHERE user_id = ?", (user_id,)
+    )
+    sleeps_cursor = connection.execute(
+        "SELECT * FROM sleep_logs WHERE user_id = ?", (user_id,)
+    )
     habits = pd.DataFrame.from_records(
         habits_cursor.fetchall(),
         columns=[column[0] for column in habits_cursor.description],

@@ -3,6 +3,7 @@ from collections.abc import Sequence
 
 from fastapi import APIRouter, HTTPException, status
 
+from app.auth import CurrentUser
 from app.database import get_connection, is_integrity_error, row_to_dict
 from app.schemas import HabitCreate, HabitResponse, HabitUpdate
 
@@ -17,16 +18,17 @@ def _row_to_response(
 
 
 @router.post("", response_model=HabitResponse, status_code=status.HTTP_201_CREATED)
-def create_habit(habit: HabitCreate) -> HabitResponse:
+def create_habit(habit: HabitCreate, user: CurrentUser) -> HabitResponse:
     try:
         with get_connection() as connection:
             cursor = connection.execute(
                 """
                 INSERT INTO habitss
-                    (date, steps, caffeine_mg, water_ml, sleep_time_minutes, screen_time_min)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (user_id, date, steps, caffeine_mg, water_ml, sleep_time_minutes, screen_time_min)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
+                    user.id,
                     habit.date.isoformat(),
                     habit.steps,
                     habit.caffeine_mg,
@@ -36,7 +38,8 @@ def create_habit(habit: HabitCreate) -> HabitResponse:
                 ),
             )
             result = connection.execute(
-                "SELECT * FROM habitss WHERE id = ?", (cursor.lastrowid,)
+                "SELECT * FROM habitss WHERE id = ? AND user_id = ?",
+                (cursor.lastrowid, user.id),
             )
             row = result.fetchone()
     except (sqlite3.IntegrityError, ValueError) as error:
@@ -50,18 +53,21 @@ def create_habit(habit: HabitCreate) -> HabitResponse:
 
 
 @router.get("", response_model=list[HabitResponse])
-def list_habits() -> list[HabitResponse]:
+def list_habits(user: CurrentUser) -> list[HabitResponse]:
     with get_connection() as connection:
-        result = connection.execute("SELECT * FROM habitss ORDER BY date")
+        result = connection.execute(
+            "SELECT * FROM habitss WHERE user_id = ? ORDER BY date", (user.id,)
+        )
         rows = result.fetchall()
     return [_row_to_response(row, result.description) for row in rows]
 
 
 @router.get("/{habit_id}", response_model=HabitResponse)
-def get_habit(habit_id: int) -> HabitResponse:
+def get_habit(habit_id: int, user: CurrentUser) -> HabitResponse:
     with get_connection() as connection:
         result = connection.execute(
-            "SELECT * FROM habitss WHERE id = ?", (habit_id,)
+            "SELECT * FROM habitss WHERE id = ? AND user_id = ?",
+            (habit_id, user.id),
         )
         row = result.fetchone()
     if row is None:
@@ -70,7 +76,7 @@ def get_habit(habit_id: int) -> HabitResponse:
 
 
 @router.patch("/{habit_id}", response_model=HabitResponse)
-def update_habit(habit_id: int, update: HabitUpdate) -> HabitResponse:
+def update_habit(habit_id: int, update: HabitUpdate, user: CurrentUser) -> HabitResponse:
     values = update.model_dump(exclude_unset=True)
     if not values:
         raise HTTPException(status_code=400, detail="No fields were supplied.")
@@ -89,8 +95,8 @@ def update_habit(habit_id: int, update: HabitUpdate) -> HabitResponse:
     with get_connection() as connection:
         try:
             cursor = connection.execute(
-                f"UPDATE habitss SET {assignments} WHERE id = ?",
-                (*values.values(), habit_id),
+                f"UPDATE habitss SET {assignments} WHERE id = ? AND user_id = ?",
+                (*values.values(), habit_id, user.id),
             )
         except (sqlite3.IntegrityError, ValueError) as error:
             if not is_integrity_error(error):
@@ -103,15 +109,19 @@ def update_habit(habit_id: int, update: HabitUpdate) -> HabitResponse:
         if cursor.rowcount == 0:
             raise HTTPException(status_code=404, detail="Habit record not found.")
         result = connection.execute(
-            "SELECT * FROM habitss WHERE id = ?", (habit_id,)
+            "SELECT * FROM habitss WHERE id = ? AND user_id = ?",
+            (habit_id, user.id),
         )
         row = result.fetchone()
     return _row_to_response(row, result.description)
 
 
 @router.delete("/{habit_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_habit(habit_id: int) -> None:
+def delete_habit(habit_id: int, user: CurrentUser) -> None:
     with get_connection() as connection:
-        cursor = connection.execute("DELETE FROM habitss WHERE id = ?", (habit_id,))
+        cursor = connection.execute(
+            "DELETE FROM habitss WHERE id = ? AND user_id = ?",
+            (habit_id, user.id),
+        )
     if cursor.rowcount == 0:
         raise HTTPException(status_code=404, detail="Habit record not found.")

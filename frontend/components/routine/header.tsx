@@ -1,6 +1,6 @@
 'use client'
 
-import { Activity, ChevronLeft, ChevronRight, Moon, Plus, Sun } from 'lucide-react'
+import { Activity, ChevronLeft, ChevronRight, LogOut, Moon, Plus, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { formatLongDate } from '@/lib/format'
 
@@ -11,6 +11,8 @@ type HeaderProps = {
   onLogHabits: () => void
   onLogSleep: () => void
   connectionStatus: 'loading' | 'connected' | 'error'
+  accountEmail: string
+  onSignOut: () => void
 }
 
 export function Header({
@@ -20,6 +22,8 @@ export function Header({
   onLogHabits,
   onLogSleep,
   connectionStatus,
+  accountEmail,
+  onSignOut,
 }: HeaderProps) {
   const { resolvedTheme, setTheme } = useTheme()
   const index = dates.indexOf(selectedDate)
@@ -109,6 +113,19 @@ export function Header({
           <Plus className="size-4" aria-hidden="true" />
           Log Sleep
         </button>
+        <div className="flex items-center gap-2 rounded-full border bg-card py-1 pl-3 pr-1">
+          <span className="max-w-40 truncate text-xs text-muted-foreground" title={accountEmail}>
+            {accountEmail}
+          </span>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Sign out"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </header>
   )

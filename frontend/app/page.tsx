@@ -1,5 +1,5 @@
-import { Dashboard } from '@/components/routine/dashboard'
+import { AccountGate } from '@/components/routine/account-gate'
 
 export default function Page() {
-  return <Dashboard />
+  return <AccountGate />
 }

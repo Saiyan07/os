@@ -11,10 +11,17 @@ import { SleepModal } from './sleep-modal'
 import { HistoryTable } from './history-table'
 import { useRoutineData } from '@/lib/use-routine-data'
 import { toISODate } from '@/lib/format'
-import type { HabitInput } from '@/lib/types'
+import type { Account, HabitInput } from '@/lib/types'
 
-export function Dashboard() {
-  const { habits, sleepLogs, error, isLoading, refresh, saveHabit, saveSleepLog } = useRoutineData()
+export function Dashboard({
+  account,
+  onSignOut,
+}: {
+  account: Account
+  onSignOut: () => void
+}) {
+  const { habits, sleepLogs, error, isLoading, refresh, saveHabit, saveSleepLog } =
+    useRoutineData(account.id)
   const today = toISODate(new Date())
   const dates = Array.from(new Set([...habits, ...sleepLogs].map((r) => r.date).concat(today)))
     .filter((d) => d <= today)
@@ -70,6 +77,8 @@ export function Dashboard() {
         onLogHabits={() => setModal('habits')}
         onLogSleep={() => setModal('sleep')}
         connectionStatus={connectionStatus}
+        accountEmail={account.email}
+        onSignOut={onSignOut}
       />
 
       {error && (

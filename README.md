@@ -42,10 +42,17 @@ from the `backend/` directory. Do not commit the `.env` file.
 
 1. Create a Turso database and an authentication token.
 2. Deploy the repository to Render using the root `render.yaml` Blueprint.
-3. Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` when Render prompts for them.
-   The API creates missing tables on startup.
+3. Set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `ROUTINEOS_AUTH_SECRET`
+   when Render prompts for them. Generate the auth secret with
+   `python -c "import secrets; print(secrets.token_urlsafe(48))"`. The API refuses
+   to start in production if required credentials are missing.
 4. Set `ROUTINEOS_CORS_ORIGINS` in Render to the exact Vercel site origin, for
    example `https://your-app.vercel.app`.
+
+Users can register with an email and password. Passwords are stored as Argon2
+hashes, and each account can access only its own habits and sleep records. The
+first account created receives existing records that have no owner; later
+accounts start with empty histories.
 
 The local `routineos.db` file is not automatically copied to Turso. Keep it as a
 backup and import its records separately if you need them in the hosted database.
@@ -54,9 +61,11 @@ backup and import its records separately if you need them in the hosted database
 
 1. Create a Vercel project from this repository and set its Root Directory to
    `frontend`.
-2. Add `NEXT_PUBLIC_ROUTINEOS_API_URL` with the deployed Render API URL, such as
-   `https://routineos-api.onrender.com`.
-3. Redeploy after setting the environment variable.
+2. Set `NEXT_PUBLIC_ROUTINEOS_API_URL` to the deployed Render API URL. For the
+   Render service in this repository, that is normally
+   `https://routineos-api.onrender.com`; the frontend uses that as its production
+   default if the variable is omitted.
+3. Redeploy after setting or changing the environment variable.
 
 ## Tests
 

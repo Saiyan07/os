@@ -1,12 +1,15 @@
 import importlib
+import sqlite3
 
 import pytest
 from fastapi.testclient import TestClient
 
 
-def make_client(tmp_path, monkeypatch):
-    database = tmp_path / "test.db"
+def make_client(tmp_path, monkeypatch, database=None, authenticate=True):
+    database = database or tmp_path / "test.db"
     monkeypatch.setenv("ROUTINEOS_DATABASE", str(database))
+    monkeypatch.setenv("ROUTINEOS_ENV", "test")
+    monkeypatch.setenv("ROUTINEOS_AUTH_SECRET", "test-auth-secret-for-signing-tokens")
     monkeypatch.delenv("TURSO_DATABASE_URL", raising=False)
     monkeypatch.delenv("TURSO_AUTH_TOKEN", raising=False)
     import app.database
@@ -17,7 +20,22 @@ def make_client(tmp_path, monkeypatch):
 
     importlib.reload(app.main)
     app.database.initialize_database()
-    return TestClient(app.main.app)
+    client = TestClient(app.main.app)
+    if authenticate:
+        register_account(client, "test@example.com")
+    return client
+
+
+def register_account(client, email, password="correct-horse-battery"):
+    response = client.post(
+        "/auth/register",
+        json={"email": email, "password": password},
+    )
+    assert response.status_code == 201
+    client.headers.update(
+        {"Authorization": f"Bearer {response.json()['access_token']}"}
+    )
+    return response.json()["user"]
 
 
 def habit_payload(day="2026-10-01", screen=30):
@@ -76,6 +94,108 @@ def test_validation_and_missing_sleep_record(tmp_path, monkeypatch):
     assert client.get("/sleep/999").status_code == 404
 
 
+def test_account_authentication_and_private_records(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch, authenticate=False)
+    assert client.get("/habits").status_code == 401
+
+    alice = register_account(client, "Alice@example.com")
+    alice_habit = client.post("/habits", json=habit_payload()).json()
+    alice_sleep = client.post("/sleep", json=sleep_payload()).json()
+
+    duplicate = client.post(
+        "/auth/register",
+        json={"email": "alice@example.com", "password": "another-password"},
+    )
+    assert duplicate.status_code == 409
+    wrong_password = client.post(
+        "/auth/login",
+        json={"email": "alice@example.com", "password": "wrong-password"},
+    )
+    assert wrong_password.status_code == 401
+
+    client.headers.pop("Authorization")
+    login = client.post(
+        "/auth/login",
+        json={"email": "ALICE@example.com", "password": "correct-horse-battery"},
+    )
+    assert login.status_code == 200
+    client.headers.update({"Authorization": f"Bearer {login.json()['access_token']}"})
+    assert login.json()["user"]["id"] == alice["id"]
+
+    client.headers.pop("Authorization")
+    bob = register_account(client, "bob@example.com")
+    assert client.get("/habits").json() == []
+    assert client.get("/sleep").json() == []
+    assert client.get(f"/habits/{alice_habit['id']}").status_code == 404
+    assert client.patch(f"/habits/{alice_habit['id']}", json={"steps": 10}).status_code == 404
+    assert client.delete(f"/sleep/{alice_sleep['id']}").status_code == 404
+
+    bob_habit = client.post("/habits", json=habit_payload()).json()
+    assert bob_habit["id"] != alice_habit["id"]
+    assert bob_habit["date"] == alice_habit["date"]
+    assert client.get("/auth/me").json() == bob
+
+
+def test_first_account_receives_existing_legacy_records(tmp_path, monkeypatch):
+    database = tmp_path / "legacy.db"
+    connection = sqlite3.connect(database)
+    connection.executescript(
+        """
+        CREATE TABLE habitss (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL UNIQUE,
+            steps INTEGER NOT NULL,
+            caffeine_mg REAL NOT NULL,
+            water_ml REAL NOT NULL,
+            sleep_time_minutes INTEGER NOT NULL
+        );
+        INSERT INTO habitss VALUES (1, '2026-10-01', 8000, 120, 2000, 420);
+        CREATE TABLE sleep_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL UNIQUE,
+            bedtime TEXT NOT NULL,
+            wake_time TEXT NOT NULL,
+            deep_sleep_min INTEGER NOT NULL,
+            rem_sleep_min INTEGER NOT NULL,
+            light_sleep_min INTEGER NOT NULL,
+            efficiency REAL NOT NULL
+        );
+        INSERT INTO sleep_logs VALUES (1, '2026-10-01', '23:00', '07:00', 90, 80, 250, 85);
+        CREATE TABLE sleep_summaries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            hours REAL NOT NULL,
+            quality INTEGER NOT NULL,
+            recorded_at TEXT NOT NULL
+        );
+        INSERT INTO sleep_summaries VALUES (1, 7.5, 8, '2026-10-01T00:00:00+00:00');
+        """
+    )
+    connection.commit()
+    connection.close()
+
+    client = make_client(tmp_path, monkeypatch, database=database, authenticate=False)
+    first_user = register_account(client, "first@example.com")
+    migrated_habits = client.get("/habits").json()
+    migrated_sleep = client.get("/sleep").json()
+    assert len(migrated_habits) == 1
+    assert migrated_habits[0]["steps"] == 8000
+    assert len(migrated_sleep) == 1
+    assert migrated_sleep[0]["efficiency"] == 85
+    assert client.get("/auth/me").json() == first_user
+    import app.database
+
+    with app.database.get_connection() as connection:
+        migrated_summary = connection.execute(
+            "SELECT user_id FROM sleep_summaries WHERE id = 1"
+        ).fetchone()
+    assert migrated_summary[0] == first_user["id"]
+
+    client.headers.pop("Authorization")
+    register_account(client, "second@example.com")
+    assert client.get("/habits").json() == []
+    assert client.get("/sleep").json() == []
+
+
 def test_turso_requires_both_credentials(monkeypatch):
     import app.database
 
@@ -83,6 +203,17 @@ def test_turso_requires_both_credentials(monkeypatch):
     monkeypatch.delenv("TURSO_AUTH_TOKEN", raising=False)
 
     with pytest.raises(RuntimeError, match="must both be configured"):
+        app.database.get_connection()
+
+
+def test_production_requires_turso_credentials(monkeypatch):
+    import app.database
+
+    monkeypatch.setenv("ROUTINEOS_ENV", "production")
+    monkeypatch.delenv("TURSO_DATABASE_URL", raising=False)
+    monkeypatch.delenv("TURSO_AUTH_TOKEN", raising=False)
+
+    with pytest.raises(RuntimeError, match="configured in production"):
         app.database.get_connection()
 
 
@@ -98,6 +229,7 @@ def test_turso_driver_supports_api_routes(tmp_path, monkeypatch):
 
     importlib.reload(app.main)
     with TestClient(app.main.app) as client:
+        register_account(client, "turso@example.com")
         habit = client.post("/habits", json=habit_payload()).json()
         assert habit["date"] == "2026-10-01"
         assert client.post("/habits", json=habit_payload()).status_code == 409
