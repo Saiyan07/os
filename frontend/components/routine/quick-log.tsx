@@ -1,13 +1,15 @@
 import { Coffee, Droplets, Zap } from 'lucide-react'
+import { formatLongDate } from '@/lib/format'
 import type { Habit } from '@/lib/types'
 
 type QuickLogProps = {
   habit?: Habit
+  selectedDate: string
   onAdd: (field: 'water_ml' | 'caffeine_mg', amount: number) => void
   pending: boolean
 }
 
-export function QuickLog({ habit, onAdd, pending }: QuickLogProps) {
+export function QuickLog({ habit, selectedDate, onAdd, pending }: QuickLogProps) {
   return (
     <section
       aria-label="Quick log"
@@ -18,8 +20,8 @@ export function QuickLog({ habit, onAdd, pending }: QuickLogProps) {
         <h2 className="text-sm font-medium">Quick Log</h2>
         <span className="text-sm text-muted-foreground" aria-live="polite">
           {habit
-            ? `${habit.water_ml.toLocaleString()} ml water · ${habit.caffeine_mg} mg caffeine today`
-            : 'Nothing logged yet'}
+            ? `${habit.water_ml.toLocaleString()} ml water · ${habit.caffeine_mg} mg caffeine on ${formatLongDate(selectedDate)}`
+            : `Nothing logged for ${formatLongDate(selectedDate)}`}
         </span>
       </div>
       <div className="flex gap-2">
@@ -30,7 +32,7 @@ export function QuickLog({ habit, onAdd, pending }: QuickLogProps) {
           className="flex h-9 items-center gap-1.5 rounded-full bg-water/12 px-4 text-sm font-medium text-water transition-colors hover:bg-water/20 active:scale-95 disabled:opacity-60"
         >
           <Droplets className="size-4" aria-hidden="true" />
-          +250ml Water
+          +250 ml Water
         </button>
         <button
           type="button"
@@ -39,7 +41,7 @@ export function QuickLog({ habit, onAdd, pending }: QuickLogProps) {
           className="flex h-9 items-center gap-1.5 rounded-full bg-caffeine/12 px-4 text-sm font-medium text-caffeine transition-colors hover:bg-caffeine/20 active:scale-95 disabled:opacity-60"
         >
           <Coffee className="size-4" aria-hidden="true" />
-          +50mg Caffeine
+          +50 mg Caffeine
         </button>
       </div>
     </section>

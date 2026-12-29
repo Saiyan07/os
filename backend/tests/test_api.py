@@ -49,15 +49,14 @@ def habit_payload(day="2026-10-01", screen=30):
     }
 
 
-def sleep_payload(day="2026-10-01", deep=90, efficiency=85):
+def sleep_payload(day="2026-10-01", deep=90, rem=80, light=250):
     return {
         "date": day,
         "bedtime": "23:00",
         "wake_time": "07:00",
         "deep_sleep_min": deep,
-        "rem_sleep_min": 80,
-        "light_sleep_min": 250,
-        "efficiency": efficiency,
+        "rem_sleep_min": rem,
+        "light_sleep_min": light,
     }
 
 
@@ -85,13 +84,40 @@ def test_validation_and_missing_sleep_record(tmp_path, monkeypatch):
     client = make_client(tmp_path, monkeypatch)
     invalid = client.post("/habits", json=habit_payload())
     assert invalid.status_code == 201
-    invalid = client.post("/sleep", json={**sleep_payload("2026-10-02"), "efficiency": 101})
+    invalid = client.post(
+        "/sleep",
+        json={
+            **sleep_payload("2026-10-02"),
+            "deep_sleep_min": 200,
+            "rem_sleep_min": 180,
+            "light_sleep_min": 150,
+        },
+    )
     assert invalid.status_code == 422
     invalid_summary = client.post(
         "/sleep/summary", json={"hours": 7.5, "quality": 11}
     )
     assert invalid_summary.status_code == 422
     assert client.get("/sleep/999").status_code == 404
+
+
+def test_sleep_efficiency_is_calculated_and_recalculated_on_update(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+
+    created = client.post("/sleep", json={**sleep_payload(), "efficiency": 1})
+
+    assert created.status_code == 201
+    assert created.json()["efficiency"] == 87.5
+    sleep_id = created.json()["id"]
+
+    updated = client.patch(
+        f"/sleep/{sleep_id}",
+        json={"deep_sleep_min": 120, "efficiency": 1},
+    )
+
+    assert updated.status_code == 200
+    assert updated.json()["efficiency"] == 93.8
+    assert updated.json()["deep_sleep_min"] == 120
 
 
 def test_account_authentication_and_private_records(tmp_path, monkeypatch):
@@ -243,13 +269,12 @@ def test_turso_driver_supports_api_routes(tmp_path, monkeypatch):
         )
         assert second_habit.status_code == 201
         sleep = client.post("/sleep", json=sleep_payload()).json()
-        assert sleep["efficiency"] == 85
+        assert sleep["efficiency"] == 87.5
         second_sleep = client.post(
             "/sleep",
             json={
-                **sleep_payload("2026-10-02", deep=120, efficiency=90),
+                **sleep_payload("2026-10-02", deep=120, light=230),
                 "rem_sleep_min": 100,
-                "light_sleep_min": 230,
             },
         )
         assert second_sleep.status_code == 201
@@ -275,8 +300,8 @@ def test_create_sleep_summary_persists_hours_and_quality(tmp_path, monkeypatch):
 
 def test_correlations_known_data_and_insufficient_values(tmp_path, monkeypatch):
     client = make_client(tmp_path, monkeypatch)
-    for index, (caffeine, deep, screen, efficiency) in enumerate(
-        [(100, 60, 10, 70), (200, 90, 20, 80), (300, 120, None, 90)]
+    for index, (caffeine, deep, screen, light) in enumerate(
+        [(100, 60, 10, 196), (200, 90, 20, 214), (300, 120, None, 232)]
     ):
         day = f"2026-10-{index + 1:02d}"
         client.post(
@@ -288,7 +313,7 @@ def test_correlations_known_data_and_insufficient_values(tmp_path, monkeypatch):
         )
         client.post(
             "/sleep",
-            json=sleep_payload(day, deep, efficiency),
+            json=sleep_payload(day, deep, light=light),
         )
 
     result = client.get("/analytics/correlations")

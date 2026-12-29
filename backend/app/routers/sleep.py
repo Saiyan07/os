@@ -1,6 +1,6 @@
 import sqlite3
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 
 from fastapi import APIRouter, HTTPException, status
 
@@ -15,6 +15,31 @@ from app.schemas import (
 )
 
 router = APIRouter(prefix="/sleep", tags=["sleep"])
+
+
+def _calculate_efficiency(
+    bedtime: time,
+    wake_time: time,
+    deep_sleep_min: int,
+    rem_sleep_min: int,
+    light_sleep_min: int,
+) -> float:
+    bedtime_minutes = bedtime.hour * 60 + bedtime.minute
+    wake_minutes = wake_time.hour * 60 + wake_time.minute
+    time_in_bed = (wake_minutes - bedtime_minutes) % (24 * 60)
+    if time_in_bed == 0:
+        raise HTTPException(
+            status_code=422,
+            detail="Bedtime and wake time must be different.",
+        )
+
+    total_sleep = deep_sleep_min + rem_sleep_min + light_sleep_min
+    if total_sleep > time_in_bed:
+        raise HTTPException(
+            status_code=422,
+            detail="Sleep stage durations cannot exceed time in bed.",
+        )
+    return round(total_sleep / time_in_bed * 100, 1)
 
 
 def _row_to_response(
@@ -50,6 +75,13 @@ def create_sleep_summary(
 
 @router.post("", response_model=SleepResponse, status_code=status.HTTP_201_CREATED)
 def create_sleep(sleep: SleepCreate, user: CurrentUser) -> SleepResponse:
+    efficiency = _calculate_efficiency(
+        sleep.bedtime,
+        sleep.wake_time,
+        sleep.deep_sleep_min,
+        sleep.rem_sleep_min,
+        sleep.light_sleep_min,
+    )
     try:
         with get_connection() as connection:
             cursor = connection.execute(
@@ -67,7 +99,7 @@ def create_sleep(sleep: SleepCreate, user: CurrentUser) -> SleepResponse:
                     sleep.deep_sleep_min,
                     sleep.rem_sleep_min,
                     sleep.light_sleep_min,
-                    sleep.efficiency,
+                    efficiency,
                 ),
             )
             result = connection.execute(
@@ -121,11 +153,36 @@ def update_sleep(
             status_code=422,
             detail=f"These fields cannot be null: {', '.join(null_fields)}.",
         )
-    for field in ("date", "bedtime", "wake_time"):
-        if field in values and values[field] is not None:
-            values[field] = values[field].isoformat()
-    assignments = ", ".join(f"{field} = ?" for field in values)
     with get_connection() as connection:
+        result = connection.execute(
+            """
+            SELECT bedtime, wake_time, deep_sleep_min, rem_sleep_min, light_sleep_min
+            FROM sleep_logs WHERE id = ? AND user_id = ?
+            """,
+            (sleep_id, user.id),
+        )
+        current_row = result.fetchone()
+        if current_row is None:
+            raise HTTPException(status_code=404, detail="Sleep record not found.")
+        current = row_to_dict(current_row, result.description)
+
+        bedtime = values.get("bedtime", time.fromisoformat(str(current["bedtime"])))
+        wake_time = values.get("wake_time", time.fromisoformat(str(current["wake_time"])))
+        stage_durations = {
+            field: int(values.get(field, current[field]))
+            for field in ("deep_sleep_min", "rem_sleep_min", "light_sleep_min")
+        }
+        values["efficiency"] = _calculate_efficiency(
+            bedtime,
+            wake_time,
+            stage_durations["deep_sleep_min"],
+            stage_durations["rem_sleep_min"],
+            stage_durations["light_sleep_min"],
+        )
+        for field in ("date", "bedtime", "wake_time"):
+            if field in values and values[field] is not None:
+                values[field] = values[field].isoformat()
+        assignments = ", ".join(f"{field} = ?" for field in values)
         try:
             cursor = connection.execute(
                 f"UPDATE sleep_logs SET {assignments} WHERE id = ? AND user_id = ?",

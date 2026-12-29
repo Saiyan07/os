@@ -73,6 +73,13 @@ export async function createHabit(input: HabitInput): Promise<Habit> {
   return request<Habit>('/habits', { method: 'POST', body: JSON.stringify(input) })
 }
 
+export async function updateHabit(id: number, input: HabitInput): Promise<Habit> {
+  return request<Habit>(`/habits/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+}
+
 /** GET /sleep */
 export async function fetchSleepLogs(): Promise<SleepLog[]> {
   const data = await request<SleepLog[]>('/sleep')
@@ -82,4 +89,11 @@ export async function fetchSleepLogs(): Promise<SleepLog[]> {
 /** POST /sleep */
 export async function createSleepLog(input: SleepLogInput): Promise<SleepLog> {
   return request<SleepLog>('/sleep', { method: 'POST', body: JSON.stringify(input) })
+}
+
+export async function updateSleepLog(id: number, input: SleepLogInput): Promise<SleepLog> {
+  return request<SleepLog>(`/sleep/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
 }

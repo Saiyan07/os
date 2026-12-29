@@ -106,7 +106,12 @@ export function Dashboard({
 
       <KpiCards habit={habit} sleep={sleep} />
 
-      <QuickLog habit={habit} onAdd={quickAdd} pending={quickPending} />
+      <QuickLog
+        habit={habit}
+        selectedDate={selectedDate}
+        onAdd={quickAdd}
+        pending={quickPending}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <TrendChart habits={habits} sleepLogs={sleepLogs} selectedDate={selectedDate} />
@@ -130,8 +135,8 @@ export function Dashboard({
         onClose={() => setModal(null)}
         date={selectedDate}
         existing={sleep}
-        onSave={async (input) => {
-          await saveSleepLog(input)
+        onSave={async (input, existingId) => {
+          await saveSleepLog(input, existingId)
           setSelectedDate(input.date)
         }}
       />

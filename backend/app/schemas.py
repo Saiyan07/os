@@ -58,7 +58,6 @@ class SleepCreate(BaseModel):
     deep_sleep_min: NonNegativeInt
     rem_sleep_min: NonNegativeInt
     light_sleep_min: NonNegativeInt
-    efficiency: Annotated[float, Field(ge=0, le=100)]
 
 
 class SleepUpdate(BaseModel):
@@ -68,11 +67,11 @@ class SleepUpdate(BaseModel):
     deep_sleep_min: NonNegativeInt | None = None
     rem_sleep_min: NonNegativeInt | None = None
     light_sleep_min: NonNegativeInt | None = None
-    efficiency: Annotated[float, Field(ge=0, le=100)] | None = None
 
 
 class SleepResponse(SleepCreate):
     id: int
+    efficiency: Annotated[float, Field(ge=0, le=100)]
     model_config = ConfigDict(from_attributes=True)
 
 

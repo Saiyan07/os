@@ -1,11 +1,18 @@
 'use client'
 
 import useSWR from 'swr'
-import { createHabit, createSleepLog, fetchHabits, fetchSleepLogs } from './api'
+import {
+  createHabit,
+  createSleepLog,
+  fetchHabits,
+  fetchSleepLogs,
+  updateHabit,
+  updateSleepLog,
+} from './api'
 import type { Habit, HabitInput, SleepLog, SleepLogInput } from './types'
 
-function upsertByDate<T extends { date: string }>(rows: T[], row: T): T[] {
-  const next = rows.filter((r) => r.date !== row.date)
+function upsertByDate<T extends { date: string; id: number }>(rows: T[], row: T): T[] {
+  const next = rows.filter((r) => r.date !== row.date && r.id !== row.id)
   next.push(row)
   return next.sort((a, b) => a.date.localeCompare(b.date))
 }
@@ -19,21 +26,26 @@ export function useRoutineData(userId: number) {
   })
 
   async function saveHabit(input: HabitInput) {
-    const created = await createHabit(input)
+    const existing = habits.data?.find((row) => row.date === input.date)
+    const saved = existing
+      ? await updateHabit(existing.id, input)
+      : await createHabit(input)
     await habits.mutate(
-      (cur) => upsertByDate(cur ?? [], created),
+      (cur) => upsertByDate(cur ?? [], saved),
       { revalidate: false },
     )
-    return created
+    return saved
   }
 
-  async function saveSleepLog(input: SleepLogInput) {
-    const created = await createSleepLog(input)
+  async function saveSleepLog(input: SleepLogInput, existingId?: number) {
+    const saved = existingId
+      ? await updateSleepLog(existingId, input)
+      : await createSleepLog(input)
     await sleep.mutate(
-      (cur) => upsertByDate(cur ?? [], created),
+      (cur) => upsertByDate(cur ?? [], saved),
       { revalidate: false },
     )
-    return created
+    return saved
   }
 
   async function refresh() {

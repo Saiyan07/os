@@ -20,7 +20,7 @@ export type SleepLog = {
 }
 
 export type HabitInput = Omit<Habit, 'id'>
-export type SleepLogInput = Omit<SleepLog, 'id'>
+export type SleepLogInput = Omit<SleepLog, 'id' | 'efficiency'>
 
 export type Account = {
   id: number
