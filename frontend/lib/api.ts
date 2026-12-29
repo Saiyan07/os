@@ -4,7 +4,7 @@ import type { Account, AuthSession } from './types'
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_ROUTINEOS_API_URL ??
   (process.env.NODE_ENV === 'production'
-    ? 'https://routineos-api.onrender.com'
+    ? 'https://os-1bov.onrender.com'
     : 'http://127.0.0.1:8000')
 
 const REQUEST_TIMEOUT_MS = 60_000
