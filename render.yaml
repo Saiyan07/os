@@ -2,6 +2,7 @@ services:
   - type: web
     name: routineos-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -18,4 +19,4 @@ services:
       - key: ROUTINEOS_AUTH_SECRET
         sync: false
       - key: ROUTINEOS_CORS_ORIGINS
-        value: https://os-l3rc.vercel.app
+        value: https://os-phi-swart.vercel.app/
